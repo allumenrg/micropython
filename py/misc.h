@@ -106,6 +106,9 @@ void *m_realloc_maybe(void *ptr, size_t new_num_bytes, bool allow_move);
 void m_free(void *ptr);
 #endif
 NORETURN void m_malloc_fail(size_t num_bytes);
+#if MICROPY_MEMERR_HARD_RESET
+void mp_memerr_hard_reset(size_t num_bytes);
+#endif
 
 #if MICROPY_TRACKED_ALLOC
 // These alloc/free functions track the pointers in a linked list so the GC does not reclaim

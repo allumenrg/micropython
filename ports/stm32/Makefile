@@ -252,6 +252,7 @@ SRC_C += \
 	rfcore.c \
 	pybthread.c \
 	factoryreset.c \
+	memerr_reset.c \
 	timer.c \
 	led.c \
 	pin.c \

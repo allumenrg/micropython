@@ -645,6 +645,12 @@
 #define MICROPY_ENABLE_GC (0)
 #endif
 
+// Whether m_malloc_fail() calls the port's mp_memerr_hard_reset() before raising
+// MemoryError, so the port can reset the MCU instead (not for a locked heap)
+#ifndef MICROPY_MEMERR_HARD_RESET
+#define MICROPY_MEMERR_HARD_RESET (0)
+#endif
+
 // Whether the garbage-collected heap can be split over multiple memory areas.
 #ifndef MICROPY_GC_SPLIT_HEAP
 #define MICROPY_GC_SPLIT_HEAP (0)
