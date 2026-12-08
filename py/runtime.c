@@ -1656,6 +1656,9 @@ NORETURN void m_malloc_fail(size_t num_bytes) {
         mp_raise_msg(&mp_type_MemoryError, MP_ERROR_TEXT("memory allocation failed, heap is locked"));
     }
     #endif
+    #if MICROPY_MEMERR_HARD_RESET
+    mp_memerr_hard_reset(num_bytes);
+    #endif
     mp_raise_msg_varg(&mp_type_MemoryError,
         MP_ERROR_TEXT("memory allocation failed, allocating %u bytes"), (uint)num_bytes);
 }
