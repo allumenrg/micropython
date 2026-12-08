@@ -651,6 +651,12 @@
 #define MICROPY_MEMERR_HARD_RESET (0)
 #endif
 
+// Whether the port keeps a record of the failed allocation across the hard reset,
+// for the application to read back after it restarts
+#ifndef MICROPY_MEMERR_HARD_RESET_RECORD
+#define MICROPY_MEMERR_HARD_RESET_RECORD (0)
+#endif
+
 // Whether the garbage-collected heap can be split over multiple memory areas.
 #ifndef MICROPY_GC_SPLIT_HEAP
 #define MICROPY_GC_SPLIT_HEAP (0)

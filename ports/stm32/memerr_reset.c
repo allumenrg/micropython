@@ -33,6 +33,7 @@
 
 #if MICROPY_MEMERR_HARD_RESET
 
+#if MICROPY_MEMERR_HARD_RESET_RECORD
 // The record lives in RTC backup registers so it survives the reset.
 // The magic word is written last, so a partly written record is never valid.
 #define MEMERR_RESET_MAGIC (0x4f4f4d52)
@@ -40,6 +41,7 @@
 #define MEMERR_RESET_REG_NUM_BYTES (RTC->BKP3R)
 #define MEMERR_RESET_REG_FREE (RTC->BKP4R)
 #define MEMERR_RESET_REG_MAX_FREE (RTC->BKP5R)
+#endif
 
 static bool memerr_reset_armed = false;
 
@@ -56,11 +58,13 @@ void mp_memerr_hard_reset(size_t num_bytes) {
     gc_info(&info);
     size_t max_free = (info.max_free * MICROPY_BYTES_PER_GC_BLOCK);
 
+    #if MICROPY_MEMERR_HARD_RESET_RECORD
     HAL_PWR_EnableBkUpAccess();
     MEMERR_RESET_REG_NUM_BYTES = num_bytes;
     MEMERR_RESET_REG_FREE = info.free;
     MEMERR_RESET_REG_MAX_FREE = max_free;
     MEMERR_RESET_REG_MAGIC = MEMERR_RESET_MAGIC;
+    #endif
 
     // Straight to the REPL UART: dupterm streams run Python code, which could allocate.
     machine_uart_obj_t *uart = MP_STATE_PORT(pyb_stdio_uart);
@@ -80,6 +84,7 @@ static mp_obj_t memerr_reset_arm(mp_obj_t enable_in) {
 }
 static MP_DEFINE_CONST_FUN_OBJ_1(memerr_reset_arm_obj, memerr_reset_arm);
 
+#if MICROPY_MEMERR_HARD_RESET_RECORD
 // memerr_reset.record() -> (num_bytes, free, max_free) or None
 static mp_obj_t memerr_reset_record(void) {
     if (MEMERR_RESET_REG_MAGIC != MEMERR_RESET_MAGIC) {
@@ -104,12 +109,15 @@ static mp_obj_t memerr_reset_clear(void) {
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_0(memerr_reset_clear_obj, memerr_reset_clear);
+#endif // MICROPY_MEMERR_HARD_RESET_RECORD
 
 static const mp_rom_map_elem_t memerr_reset_module_globals_table[] = {
     { MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_memerr_reset) },
     { MP_ROM_QSTR(MP_QSTR_arm), MP_ROM_PTR(&memerr_reset_arm_obj) },
+    #if MICROPY_MEMERR_HARD_RESET_RECORD
     { MP_ROM_QSTR(MP_QSTR_record), MP_ROM_PTR(&memerr_reset_record_obj) },
     { MP_ROM_QSTR(MP_QSTR_clear), MP_ROM_PTR(&memerr_reset_clear_obj) },
+    #endif
 };
 static MP_DEFINE_CONST_DICT(memerr_reset_module_globals, memerr_reset_module_globals_table);
 
